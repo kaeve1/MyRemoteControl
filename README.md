@@ -209,7 +209,6 @@ Cada tela aberta recebe o estado da TV na hora em que ele muda. Se um celular de
 
 ```mermaid
 stateDiagram-v2
-    direction LR
     [*] --> SemTV
     SemTV: Sem TV
     Parear: Pronta para conectar
