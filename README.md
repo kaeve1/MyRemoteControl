@@ -18,7 +18,7 @@
 [Segurança](#segurança) ·
 [Problemas comuns](#problemas-comuns)
 
-<img src="docs/capa.png" alt="Dois celulares com o controle aberto, um no tema escuro e outro no claro">
+<img src="docs/capa.png" alt="Três celulares com o controle aberto: as setas no tema claro, o touchpad e a tela de digitar no tema escuro">
 
 </div>
 
@@ -48,19 +48,19 @@ Um programa pequeno roda no seu PC e conversa com a TV pela rede de casa. O celu
 | ⏻ | **Ligar e desligar** | Ligar depende do modelo e da rede ([veja](#ligar-a-tv)) |
 | ⚙️ | **Mais teclas** | Ajustes, fonte, guia, legenda, modo ambiente e teclas coloridas |
 
-<div align="center">
+<p align="center">
 <img src="docs/telas.png" alt="As quatro telas do controle: setas, touchpad, números e texto">
 <br><br>
 <img src="docs/opcoes.png" width="82%" alt="As janelas de mais teclas, escolha de aplicativos e troca de TV">
-</div>
+</p>
 
 ### Um desenho para cada tela
 
 O layout muda conforme o aparelho e cabe inteiro na tela, sem rolar. Ele também acompanha o tema claro ou escuro do sistema.
 
-<div align="center">
+<p align="center">
 <img src="docs/formatos.png" alt="O controle no PC, no celular deitado e no tablet">
-</div>
+</p>
 
 ## Onde funciona
 
@@ -118,11 +118,11 @@ npm start
 
 Deixe a TV **ligada** e siga os três passos:
 
-<div align="center">
+<p align="center">
 <img src="docs/primeiro-uso.png" alt="Passo 1: ler o QR code. Passo 2: escolher Permitir na TV. Passo 3: usar o controle">
 <br>
 <sub>A janela da TV é uma ilustração. O texto muda conforme o modelo.</sub>
-</div>
+</p>
 
 No controle, toque em **Parear agora**. A TV pergunta se o **ControleCasa** pode se conectar, e você tem um minuto para escolher **Permitir**. Isso só acontece uma vez.
 
@@ -144,9 +144,9 @@ No controle, toque em **Parear agora**. A TV pergunta se o **ControleCasa** pode
 
 ### O mapa da conexão
 
-<div align="center">
+<p align="center">
 <img src="docs/mapa.png" alt="Celular, tablet e navegador falam com o PC por HTTP. O PC fala com a TV por WebSocket, HTTP e Wake-on-LAN, tudo dentro da rede de casa">
-</div>
+</p>
 
 São três partes, e o PC fica no meio:
 
@@ -158,9 +158,9 @@ São três partes, e o PC fica no meio:
 
 ### O caminho de um toque
 
-<div align="center">
+<p align="center">
 <img src="docs/toque.png" alt="Você toca em Volume mais, o PC confere, traduz para KEY_VOLUP e a TV aumenta o volume">
-</div>
+</p>
 
 ### A primeira conexão
 
@@ -193,12 +193,12 @@ Uma TV desligada pode sair da rede e não ouvir comandos. Por isso o PC manda an
 ```mermaid
 flowchart TD
     A([Botão de energia]) --> B{A TV está ligada?}
-    B -- Sim --> C[Envia KEY_POWER] --> D([TV desliga])
-    B -- Não --> E[Envia Wake-on-LAN<br>até 4 tentativas]
-    E --> F{A TV ligou?}
-    F -- Sim --> G([Pronto])
-    F -- Não, mas respondeu<br>em espera --> H[Envia KEY_POWER] --> G
-    F -- Não respondeu --> I([Avisa para ligar<br>pelo botão da TV])
+    B -- Sim --> C([Envia KEY_POWER<br>e a TV desliga])
+    B -- Não --> D[Envia Wake-on-LAN<br>até 4 vezes]
+    D --> E{A TV respondeu?}
+    E -- Ligou --> F([Pronto])
+    E -- Em espera --> G([Envia KEY_POWER<br>e a TV liga])
+    E -- Não --> H([Avisa para ligar<br>pelo botão da TV])
 ```
 
 Para ter mais chance de funcionar, ative na TV a opção de ligar pelo celular, chamada **Power On with Mobile** nos menus em inglês. Ela costuma ficar nas configurações avançadas de rede. Em alguns modelos, isso só funciona com a TV no cabo de rede.
