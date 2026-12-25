@@ -313,6 +313,10 @@ const servidor = http.createServer(async (req, res) => {
     return res.end(conteudo);
   }
   if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json') return json(415, { erro: 'Use JSON.' });
+  if (req.url === '/api/sair' && /^(::1|(::ffff:)?127\.)/.test(req.socket.remoteAddress)) {
+    res.on('finish', () => process.exit(0));
+    return json(200);
+  }
 
   try {
     let corpo = '';
@@ -336,8 +340,15 @@ function abrirJanela() {
   if (fs.existsSync(edge)) spawn(edge, [`--app=${url}`, '--window-size=440,740'], { detached: true, stdio: 'ignore' }).unref();
   else exec(`start "" ${url}`);
 }
-servidor.on('error', e => {
+let tentativas = 0;
+servidor.on('error', async e => {
   const jaAberto = e.code === 'EADDRINUSE';
+  if (jaAberto && tentativas++ < 10) {
+    const saiu = await fetch(`http://localhost:${PORTA}/api/sair`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(3000),
+    }).then(r => r.ok, () => tentativas > 1);
+    if (saiu) return setTimeout(() => servidor.listen(PORTA), 300);
+  }
   if (jaAberto) abrirJanela();
   console.log(jaAberto ? `O controle já está aberto em http://localhost:${PORTA}` : e.message);
   process.exit(jaAberto ? 0 : 1);

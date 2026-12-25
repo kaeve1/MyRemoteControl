@@ -151,7 +151,7 @@ O app é o controle, e o programa do PC continua fazendo a conversa com a TV. De
 
 - **Para ver o QR code de novo:** no PC, clique no botão de QR code, ao lado do botão de ligar.
 - **Para abrir com dois cliques:** clique com o botão direito em `iniciar.bat` e crie um atalho na área de trabalho.
-- **Para desligar o controle:** feche a janela **Controle da TV** na barra de tarefas.
+- **Para desligar o controle:** feche a janela preta **Controle da TV**, que fica minimizada na barra de tarefas.
 
 ### Atalhos de teclado no PC
 
@@ -402,7 +402,9 @@ Abra o controle no PC. O app é só a tela, e quem fala com a TV é o programa d
 <summary><b>Atualizei os arquivos e algo não funciona</b></summary>
 <br>
 
-Feche a janela **Controle da TV** e abra de novo. O programa só carrega a versão nova quando inicia.
+Abra de novo pelo `iniciar.bat` ou pelo atalho. Ele fecha o programa antigo e coloca o novo no lugar.
+
+Se nada mudar, a versão que está aberta é anterior a esse recurso. Feche a janela preta **Controle da TV**, que fica minimizada na barra de tarefas, e abra de novo.
 
 </details>
 

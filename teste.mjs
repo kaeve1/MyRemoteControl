@@ -59,9 +59,13 @@ segura.on('upgrade', (req, s) => {
 
 const config = path.join(dir, 'config.json');
 fs.writeFileSync(config, JSON.stringify({ ip: '127.0.0.1', id: 'outra' }));
-const servidor = spawn(process.execPath, ['--no-warnings', 'server.mjs'],
-  { cwd: import.meta.dirname, env: { ...process.env, PORTA, CONFIG: config }, stdio: ['ignore', 'pipe', 'inherit'] });
-await new Promise(r => servidor.stdout.once('data', r));
+const abrir = async () => {
+  const s = spawn(process.execPath, ['--no-warnings', 'server.mjs'],
+    { cwd: import.meta.dirname, env: { ...process.env, PORTA, CONFIG: config }, stdio: ['ignore', 'pipe', 'inherit'] });
+  s.saida = String(await new Promise(r => s.stdout.once('data', r)));
+  return s;
+};
+let servidor = await abrir();
 
 const base = `http://127.0.0.1:${PORTA}`;
 const pedir = async (acao, dados = {}, extra = {}) => {
@@ -142,6 +146,12 @@ try {
   assert.equal(imagem.headers.get('cache-control'), 'no-store');
   assert.ok(qr.includes(`<code>${endereco}</code>`), 'mesmo endereço na janela e na imagem');
   assert.equal(await imagem.text(), renderSVG(endereco, { border: 4 }), 'a imagem guarda o endereço informado');
+  assert.equal((await fetch(`${endereco}/api/sair`, { method: 'POST', headers: { 'content-type': 'application/json' } })).status, 404, 'só este PC fecha o programa');
+  const velho = servidor;
+  servidor = await abrir();
+  assert.match(servidor.saida, /no ar/, 'abrir de novo assume a porta');
+  await ate(() => velho.exitCode === 0, 'programa antigo fecha sozinho');
+  assert.equal((await fetch(`${base}/qr.svg`)).status, 200, 'programa novo responde');
   console.log('Tudo certo.');
 } finally {
   servidor.kill();
