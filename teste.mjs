@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
+import { renderSVG } from 'uqr';
 
 const TV = '127.0.0.2', PORTA = 3999;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'controle-'));
@@ -125,8 +126,22 @@ try {
   assert.equal(falso, 403);
   assert.equal((await fetch(`${base}/config.json`)).status, 404, 'configuração não é pública');
   assert.equal((await fetch(`${base}/`)).status, 200);
+  const tipo = async (caminho, esperado) => {
+    const r = await fetch(base + caminho);
+    assert.equal(r.status, 200, caminho);
+    assert.ok(r.headers.get('content-type').startsWith(esperado), caminho);
+    return r;
+  };
+  await tipo('/sw.js', 'text/javascript');
+  const { icons } = await (await tipo('/manifest.json', 'application/manifest+json')).json();
+  for (const { src } of icons) await tipo(src, 'image/png');
   const qr = await (await fetch(`${base}/qr`)).text();
   assert.ok(qr.includes('<svg') && /<code>http:\/\/[\d.]+:3999<\/code>/.test(qr) && !qr.includes('{{'), 'janela do QR code');
+  const imagem = await fetch(`${base}/qr.svg`), endereco = imagem.headers.get('x-endereco');
+  assert.equal(imagem.headers.get('content-type'), 'image/svg+xml');
+  assert.equal(imagem.headers.get('cache-control'), 'no-store');
+  assert.ok(qr.includes(`<code>${endereco}</code>`), 'mesmo endereço na janela e na imagem');
+  assert.equal(await imagem.text(), renderSVG(endereco, { border: 4 }), 'a imagem guarda o endereço informado');
   console.log('Tudo certo.');
 } finally {
   servidor.kill();

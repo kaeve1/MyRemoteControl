@@ -274,6 +274,8 @@ const acoes = {
 const ARQUIVOS = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/icone.png': ['icone.png', 'image/png'],
+  '/icone-192.png': ['icone-192.png', 'image/png'],
+  '/sw.js': ['sw.js', 'text/javascript; charset=utf-8'],
   '/manifest.json': ['manifest.json', 'application/manifest+json'],
 };
 
@@ -292,8 +294,13 @@ const servidor = http.createServer(async (req, res) => {
     req.on('close', () => telas.delete(res));
     return vigiar();
   }
-  if (req.method === 'GET' && req.url === '/qr') {
-    const url = retrato().enderecos[0] ?? `http://localhost:${PORTA}`;
+  if (req.method === 'GET' && (req.url === '/qr' || req.url === '/qr.svg')) {
+    const endereco = retrato().enderecos[0], url = endereco ?? `http://localhost:${PORTA}`;
+    if (req.url === '/qr.svg') {
+      if (!endereco) return json(404, { erro: 'Este PC está sem rede.' });
+      res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'no-store', 'x-endereco': url });
+      return res.end(renderSVG(url, { border: 4 }));
+    }
     const html = await fs.promises.readFile(new URL('qr.html', pasta), 'utf8');
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
     return res.end(html.replaceAll('{{URL}}', url).replace('{{QR}}', renderSVG(url, { border: 1 })));

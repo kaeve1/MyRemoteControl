@@ -9,7 +9,9 @@
 ![Node.js](https://img.shields.io/badge/Node.js-20.11%2B-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-puro-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![HTML5](https://img.shields.io/badge/HTML-1%20arquivo-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+<br>
 ![Samsung](https://img.shields.io/badge/TV-Samsung%20Tizen-1428A0?style=for-the-badge&logo=samsung&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-instal%C3%A1vel-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)
 
 [O que é](#o-que-é) ·
 [Onde funciona](#onde-funciona) ·
@@ -26,7 +28,7 @@
 
 Um controle remoto que abre no navegador. Ele nasceu para resolver um problema simples: o controle da TV quebrou.
 
-Um programa pequeno roda no seu PC e conversa com a TV pela rede de casa. O celular só abre uma página, sem instalar aplicativo, sem criar conta e sem pagar nada.
+Um programa pequeno roda no seu PC e conversa com a TV pela rede de casa. O celular só abre uma página, sem precisar instalar aplicativo, sem criar conta e sem pagar nada.
 
 **Serve para:**
 
@@ -46,6 +48,8 @@ Um programa pequeno roda no seu PC e conversa com a TV pela rede de casa. O celu
 | 🔊 | **Volume e canal** | Segure o botão para repetir |
 | 🚀 | **Apps** | Até 11 atalhos, escolhidos entre os apps que a TV tem |
 | ⏻ | **Ligar e desligar** | Ligar depende do modelo e da rede ([veja](#ligar-a-tv)) |
+| 📲 | **Instalar como app** | No PC, no iPhone, no iPad e no Android ([veja](#3-deixe-à-mão)) |
+| 🔳 | **QR code à mão** | No PC, um botão mostra o código de novo quando você quiser |
 | ⚙️ | **Mais teclas** | Ajustes, fonte, guia, legenda, modo ambiente e teclas coloridas |
 
 <p align="center">
@@ -128,8 +132,25 @@ No controle, toque em **Parear agora**. A TV pergunta se o **ControleCasa** pode
 
 ### 3. Deixe à mão
 
-- **No celular:** no menu do navegador, use **Adicionar à Tela de Início**. O controle vira um ícone.
-- **No PC:** clique com o botão direito em `iniciar.bat` e crie um atalho na área de trabalho.
+Toque no botão **Instalar app**, ao lado do botão de ligar:
+
+| Aparelho | O que fazer | Como abre |
+|---|---|---|
+| **PC** | Confirme no navegador | Em janela própria, com o nome **Controle Remoto** |
+| **iPhone e iPad** | **Compartilhar** e depois **Adicionar à Tela de Início** | Como app, sem barra de endereço |
+| **Android** | Menu do navegador e depois **Instalar e criar atalho** ou **Adicionar à tela inicial** | Pelo ícone, com a barra de endereço. O Chrome só a esconde em sites HTTPS |
+
+O app é o controle, e o programa do PC continua fazendo a conversa com a TV. Deixe-o aberto.
+
+> [!NOTE]
+> A instalação foi testada no Chrome e no Edge do PC, até o pedido de confirmação. No iPhone e no Android ela segue a documentação e o código dos navegadores, mas ainda não foi testada em um aparelho.
+
+<p align="center">
+<img src="docs/instalar.png" alt="O QR code aberto no PC, os botões de instalar e de QR code ao lado do botão de ligar, e os passos para instalar no iPhone e no Android">
+</p>
+
+- **Para ver o QR code de novo:** no PC, clique no botão de QR code, ao lado do botão de ligar.
+- **Para abrir com dois cliques:** clique com o botão direito em `iniciar.bat` e crie um atalho na área de trabalho.
 - **Para desligar o controle:** feche a janela **Controle da TV** na barra de tarefas.
 
 ### Atalhos de teclado no PC
@@ -224,6 +245,18 @@ stateDiagram-v2
 
 O PC confere a TV a cada 4 segundos, e só enquanto alguém está com o controle aberto.
 
+### O app instalado
+
+O app é a mesma página, aberta pelo ícone. Ele sempre busca a versão mais nova no PC.
+
+| Situação | No PC | No celular |
+|---|---|---|
+| Programa do PC aberto | Funciona normalmente | Funciona normalmente |
+| Programa do PC fechado | O app abre e avisa que está sem contato | A página não carrega |
+| Programa reaberto | Reconecta sozinho em alguns segundos | Reconecta sozinho se a página ainda estiver aberta |
+
+A diferença existe porque o navegador só guarda uma cópia da página em endereços seguros. `localhost` conta como seguro, e um endereço `http://` da rede não.
+
 ### Por dentro
 
 | Arquivo | Papel |
@@ -231,6 +264,7 @@ O PC confere a TV a cada 4 segundos, e só enquanto alguém está com o controle
 | `server.mjs` | Servidor: fala com a TV e entrega a página |
 | `index.html` | O controle inteiro: desenho, telas e lógica |
 | `qr.html` | A janela com o QR code |
+| `manifest.json` e `sw.js` | Deixam o controle ser instalado como app |
 | `iniciar.bat` | Abre tudo com dois cliques no Windows |
 | `teste.mjs` | Testes com uma TV simulada |
 | `config.json` | Criado no primeiro uso, com a TV, a chave e seus apps. Não vai para o Git |
@@ -241,7 +275,7 @@ Só há duas dependências: [`ws`](https://github.com/websockets/ws), para a con
 <summary><b>API local</b></summary>
 <br>
 
-A página usa `POST /api/<ação>` com corpo em JSON. O estado chega por `GET /api/eventos` (Server-Sent Events).
+A página usa `POST /api/<ação>` com corpo em JSON. O estado chega por `GET /api/eventos` (Server-Sent Events), e `GET /qr.svg` devolve o QR code com o endereço do PC na rede.
 
 | Ação | Corpo | O que faz |
 |---|---|---|
@@ -348,10 +382,35 @@ Toque em **+** e depois em **Usar um ID** para adicionar o app pelo número dele
 </details>
 
 <details>
+<summary><b>O botão Instalar app não aparece</b></summary>
+<br>
+
+- Se o controle já foi instalado, o botão some.
+- No PC, use o Chrome ou o Edge e abra por `http://localhost:2027`. Pelo endereço da rede, o navegador não oferece a instalação.
+
+</details>
+
+<details>
+<summary><b>O app diz "Sem contato com o PC"</b></summary>
+<br>
+
+Abra o controle no PC. O app é só a tela, e quem fala com a TV é o programa do PC.
+
+</details>
+
+<details>
+<summary><b>Atualizei os arquivos e algo não funciona</b></summary>
+<br>
+
+Feche a janela **Controle da TV** e abra de novo. O programa só carrega a versão nova quando inicia.
+
+</details>
+
+<details>
 <summary><b>O endereço mudou e o atalho do celular parou</b></summary>
 <br>
 
-O roteador pode trocar o IP do PC de vez em quando. Leia o QR code de novo ou reserve um IP fixo para o PC no roteador.
+O roteador pode trocar o IP do PC de vez em quando. Clique no botão de QR code no PC, leia o código de novo e refaça o ícone no celular. Para não acontecer mais, reserve um IP fixo para o PC no roteador.
 
 </details>
 
