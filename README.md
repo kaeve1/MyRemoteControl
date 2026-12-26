@@ -138,15 +138,15 @@ Toque no botão **Instalar app**, ao lado do botão de ligar:
 |---|---|---|
 | **PC** | Confirme no navegador | Em janela própria, com o nome **Controle Remoto** |
 | **iPhone e iPad** | **Compartilhar** e depois **Adicionar à Tela de Início** | Como app, sem barra de endereço |
-| **Android** | Menu do navegador e depois **Instalar e criar atalho** ou **Adicionar à tela inicial** | Pelo ícone, com a barra de endereço. O Chrome só a esconde em sites HTTPS |
+| **Android** | Toque em **Instalar** na página que abrir e permita o acesso à rede local | Como app, sem barra de endereço |
 
 O app é o controle, e o programa do PC continua fazendo a conversa com a TV. Deixe-o aberto.
 
 > [!NOTE]
-> A instalação foi testada no Chrome e no Edge do PC, até o pedido de confirmação. No iPhone e no Android ela segue a documentação e o código dos navegadores, mas ainda não foi testada em um aparelho.
+> A instalação foi testada no Chrome e no Edge do PC, até o pedido de confirmação. O caminho do Android foi simulado no Chrome do PC, e o do iPhone segue a documentação da Apple. Nenhum dos dois foi testado em um aparelho ainda.
 
 <p align="center">
-<img src="docs/instalar.png" alt="O QR code aberto no PC, os botões de instalar e de QR code ao lado do botão de ligar, e os passos para instalar no iPhone e no Android">
+<img src="docs/instalar.png" alt="O QR code aberto no PC, os botões de instalar e de QR code ao lado do botão de ligar, os passos para instalar no iPhone e o botão Instalar no Android">
 </p>
 
 - **Para ver o QR code de novo:** no PC, clique no botão de QR code, ao lado do botão de ligar.
@@ -247,15 +247,33 @@ O PC confere a TV a cada 4 segundos, e só enquanto alguém está com o controle
 
 ### O app instalado
 
-O app é a mesma página, aberta pelo ícone. Ele sempre busca a versão mais nova no PC.
+O app é a mesma página, aberta pelo ícone.
 
-| Situação | No PC | No celular |
+| Situação | No PC e no Android | No iPhone e no iPad |
 |---|---|---|
 | Programa do PC aberto | Funciona normalmente | Funciona normalmente |
 | Programa do PC fechado | O app abre e avisa que está sem contato | A página não carrega |
 | Programa reaberto | Reconecta sozinho em alguns segundos | Reconecta sozinho se a página ainda estiver aberta |
 
-A diferença existe porque o navegador só guarda uma cópia da página em endereços seguros. `localhost` conta como seguro, e um endereço `http://` da rede não.
+A diferença existe porque o navegador só guarda uma cópia da página em endereços seguros. `localhost` e HTTPS contam como seguros, e um endereço `http://` da rede não.
+
+**Por que o Android abre outra página**
+
+O Chrome do Android só instala um site com um toque se ele usar HTTPS, e o PC entrega a página em HTTP. Por isso o botão leva para uma cópia do controle no GitHub Pages, em `kaeve1.github.io/MyRemoteControl`.
+
+```mermaid
+flowchart LR
+    A["Controle aberto<br>pelo QR code"] -->|"Instalar app"| B["Página HTTPS<br>no GitHub"]
+    B -->|"Instalar"| C["App no Android"]
+    C -->|"comandos pelo Wi-Fi"| D["PC"]
+    D --> E["TV"]
+```
+
+- O GitHub só entrega a tela. Os comandos vão do celular para o PC pela sua rede.
+- O endereço do PC vai no link depois do `#`, uma parte que o navegador não envia ao site. Ele fica guardado só no celular.
+- O programa do PC aceita comandos dessa página e recusa os de outros sites.
+- É preciso ter o Chrome 142 ou mais novo. Se o celular abrir o controle em outro navegador, o botão passa para o Chrome.
+- Se você publicar a sua própria cópia, troque o endereço em `PAGINA`, no `index.html` e no `server.mjs`.
 
 ### Por dentro
 
@@ -396,6 +414,8 @@ Toque em **+** e depois em **Usar um ID** para adicionar o app pelo número dele
 
 Abra o controle no PC. O app é só a tela, e quem fala com a TV é o programa do PC.
 
+No Android, veja também se o Chrome tem permissão para acessar a rede local, nas configurações do site.
+
 </details>
 
 <details>
@@ -412,7 +432,12 @@ Se nada mudar, a versão que está aberta é anterior a esse recurso. Feche a ja
 <summary><b>O endereço mudou e o atalho do celular parou</b></summary>
 <br>
 
-O roteador pode trocar o IP do PC de vez em quando. Clique no botão de QR code no PC, leia o código de novo e refaça o ícone no celular. Para não acontecer mais, reserve um IP fixo para o PC no roteador.
+O roteador pode trocar o IP do PC de vez em quando. Clique no botão de QR code no PC e leia o código de novo.
+
+- **Android:** toque em **Instalar app**. O app já instalado passa a usar o endereço novo.
+- **iPhone e iPad:** refaça o ícone.
+
+Para não acontecer mais, reserve um IP fixo para o PC no roteador.
 
 </details>
 

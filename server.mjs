@@ -11,6 +11,7 @@ const PORTA = Number(process.env.PORTA) || 2027;
 const pasta = new URL('./', import.meta.url);
 const ARQUIVO = process.env.CONFIG || new URL('config.json', pasta);
 const NOME = 'ControleCasa';
+const PAGINA = 'https://kaeve1.github.io';
 
 const TECLAS = new Set(('POWER HOME RETURN EXIT MENU SOURCE GUIDE INFO CH_LIST AMBIENT UP DOWN LEFT RIGHT ENTER ' +
   'VOLUP VOLDOWN MUTE CHUP CHDOWN PLAY_BACK PLAY PAUSE STOP REWIND FF RED GREEN YELLOW BLUE CAPTION PLUS100 ' +
@@ -287,6 +288,11 @@ const servidor = http.createServer(async (req, res) => {
   const host = (req.headers.host ?? '').replace(/:\d+$/, '');
   if (host !== 'localhost' && !net.isIPv4(host)) return json(403, { erro: 'Endereço não permitido.' });
 
+  if (req.headers.origin === PAGINA) {
+    res.setHeader('access-control-allow-origin', PAGINA);
+    res.setHeader('access-control-allow-headers', 'content-type');
+    if (req.method === 'OPTIONS') return res.writeHead(204).end();
+  }
   if (req.method === 'GET' && req.url === '/api/eventos') {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
     res.write(`data: ${JSON.stringify(retrato())}\n\n`);

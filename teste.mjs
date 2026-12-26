@@ -126,6 +126,13 @@ try {
   assert.equal(conexoes.at(-1).get('token'), '12345678');
 
   assert.equal((await fetch(`${base}/api/tecla`, { method: 'POST', body: '{"tecla":"UP"}' })).status, 415, 'site de fora barrado');
+  const previa = origin => fetch(`${base}/api/tecla`, { method: 'OPTIONS', headers: { origin } });
+  const nossa = await previa('https://kaeve1.github.io');
+  assert.equal(nossa.status, 204, 'app instalado no Android pode mandar comandos');
+  assert.equal(nossa.headers.get('access-control-allow-origin'), 'https://kaeve1.github.io');
+  const outra = await previa('https://site-falso.com');
+  assert.equal(outra.status, 415);
+  assert.equal(outra.headers.get('access-control-allow-origin'), null, 'outros sites continuam barrados');
   const falso = await new Promise(r => http.get({ host: '127.0.0.1', port: PORTA, path: '/', headers: { host: 'site-falso.com' } }, x => { x.resume(); r(x.statusCode); }));
   assert.equal(falso, 403);
   assert.equal((await fetch(`${base}/config.json`)).status, 404, 'configuração não é pública');
@@ -138,7 +145,7 @@ try {
   };
   await tipo('/sw.js', 'text/javascript');
   const { icons } = await (await tipo('/manifest.json', 'application/manifest+json')).json();
-  for (const { src } of icons) await tipo(src, 'image/png');
+  for (const { src } of icons) await tipo(`/${src}`, 'image/png');
   const qr = await (await fetch(`${base}/qr`)).text();
   assert.ok(qr.includes('<svg') && /<code>http:\/\/[\d.]+:3999<\/code>/.test(qr) && !qr.includes('{{'), 'janela do QR code');
   const imagem = await fetch(`${base}/qr.svg`), endereco = imagem.headers.get('x-endereco');

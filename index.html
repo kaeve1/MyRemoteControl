@@ -10,9 +10,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Controle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="/icone.png">
-<link rel="icon" href="/icone.png">
-<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="icone.png">
+<link rel="manifest" href="manifest.json">
 <style>
 :root {
   color-scheme: light dark;
@@ -465,6 +465,7 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
     <li><svg class="i" style="rotate:90deg"><use href="#i-pontos"/></svg>Menu do navegador</li>
     <li><svg class="i"><use href="#i-instalar"/></svg><span id="passo-menu">Adicionar à tela inicial</span></li>
   </ol>
+  <button class="tecla principal" id="instalar-ja" style="width:100%" autofocus hidden>Instalar</button>
 </dialog>
 
 <dialog id="d-qr" aria-labelledby="t-qr">
@@ -479,10 +480,19 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 let tv = { estado: 'conectando', apps: [], enderecos: [] };
 
+const PAGINA = 'https://kaeve1.github.io/MyRemoteControl/';
+const naPagina = location.href.startsWith(PAGINA);
+const pcNoLink = naPagina && location.hash.match(/^#((?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){2,3}:\d{2,5})$/)?.[1];
+if (pcNoLink) {
+  localStorage.pc = pcNoLink;
+  history.replaceState(null, '', PAGINA);
+}
+const pc = naPagina ? localStorage.pc && 'http://' + localStorage.pc : '';
+
 async function pedir(acao, dados = {}) {
   let r;
   try {
-    r = await fetch('/api/' + acao, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dados) });
+    r = await fetch(`${pc}/api/${acao}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dados) });
   } catch { throw new Error('Sem contato com o PC.'); }
   const j = await r.json();
   if (!r.ok) throw new Error(j.erro);
@@ -513,6 +523,7 @@ const SITUACOES = {
   desligada:    ['Desligada', 'A TV está desligada', 'Ligar pela rede pode levar alguns segundos.', 'Ligar TV', ligar],
   conectando:   ['Conectando', 'Conectando com a TV', 'Só um instante.'],
   'sem-pc':     ['Sem contato com o PC', 'Sem contato com o PC', 'Abra o controle no PC e confira se este aparelho está no mesmo Wi-Fi.'],
+  'sem-qr':     ['Sem PC', 'Leia o QR code do PC', ''],
   conectada:    ['Conectada'],
 };
 let modo = 'setas', mouse = false, ultimoCursor = false, ultimoCampo = false, textoNovo = true;
@@ -711,7 +722,7 @@ $('#abrir-mais').onclick = () => $('#d-mais').showModal();
 
 $('#abrir-qr').hidden = !['localhost', '127.0.0.1'].includes(location.hostname);
 $('#abrir-qr').onclick = async () => {
-  const r = await fetch('/qr.svg').catch(() => null);
+  const r = await fetch('qr.svg').catch(() => null);
   if (!r?.ok) return recado(r ? (await r.json()).erro : 'Sem contato com o PC.');
   const url = r.headers.get('x-endereco');
   $('#qr').src = 'data:image/svg+xml,' + encodeURIComponent(await r.text());
@@ -792,24 +803,61 @@ $('#tv-ip').onsubmit = e => { e.preventDefault(); usarTV(new FormData(e.target).
 
 const ua = navigator.userAgent;
 const iphone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-let convite = null;
-if ((iphone || /Android/.test(ua)) && matchMedia('(display-mode: browser)').matches && !navigator.standalone) {
-  $(iphone ? '#passos-iphone' : '#passos-android').hidden = $('#instalar').hidden = false;
-  if (ua.match(/Chrome\/(\d+)/)?.[1] > 149 && !/SamsungBrowser|EdgA|OPR/.test(ua)) $('#passo-menu').textContent = 'Instalar e criar atalho';
+const android = /Android/.test(ua);
+const chrome = android && !/SamsungBrowser|EdgA|OPR|; wv\)/.test(ua) ? +ua.match(/Chrome\/(\d+)/)?.[1] || 0 : 0;
+let convite = null, pediu = false;
+const irParaPagina = () => location.assign(`${PAGINA}#${location.host}`);
+if ((iphone || android) && matchMedia('(display-mode: browser)').matches && !navigator.standalone) {
+  $('#instalar').hidden = false;
+  $(iphone ? '#passos-iphone' : naPagina ? '#instalar-ja' : '#passos-android').hidden = false;
+  if (chrome > 149) $('#passo-menu').textContent = 'Instalar e criar atalho';
+  if (chrome > 141 && location.search === '?instalar') irParaPagina();
+  if (pcNoLink) $('#d-instalar').showModal();
 }
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; $('#instalar').hidden = false; });
-addEventListener('appinstalled', () => { $('#instalar').hidden = true; });
-$('#instalar').onclick = () => {
-  if (!convite) return $('#d-instalar').showModal();
+function instalar() {
   convite.prompt();
   convite = null;
+  pediu = false;
   $('#instalar').hidden = true;
+  $('#d-instalar').close();
+}
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  convite = e;
+  $('#instalar').hidden = false;
+  if (pediu) instalar();
+});
+addEventListener('appinstalled', () => { $('#instalar').hidden = true; });
+$('#instalar').onclick = () => {
+  if (convite) return instalar();
+  if (android && !naPagina && !chrome) return location.assign(`intent://${location.host}/?instalar#Intent;scheme=http;package=com.android.chrome;end`);
+  if (chrome > 141 && !naPagina) return irParaPagina();
+  $('#d-instalar').showModal();
 };
-navigator.serviceWorker?.register('/sw.js');
+$('#instalar-ja').onclick = e => {
+  if (convite) return instalar();
+  const botao = e.currentTarget;
+  pediu = botao.disabled = true;
+  setTimeout(() => {
+    botao.disabled = false;
+    if (!pediu) return;
+    pediu = false;
+    botao.hidden = true;
+    $('#passos-android').hidden = false;
+  }, 4000);
+};
+navigator.serviceWorker?.register('sw.js');
 
-const vivo = new EventSource('/api/eventos');
-vivo.onmessage = e => { tv = JSON.parse(e.data); pintar(); };
-vivo.onerror = () => { tv = { ...tv, estado: 'sem-pc' }; pintar(); };
+function ouvir() {
+  const vivo = new EventSource(`${pc}/api/eventos`);
+  vivo.onmessage = e => { tv = JSON.parse(e.data); pintar(); };
+  vivo.onerror = () => {
+    tv = { ...tv, estado: 'sem-pc' };
+    pintar();
+    if (vivo.readyState === EventSource.CLOSED) setTimeout(ouvir, 4000);
+  };
+}
+if (pc === undefined) tv.estado = 'sem-qr'; else ouvir();
 pintar();
 </script>
 </body>

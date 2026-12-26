@@ -1,4 +1,4 @@
-const GUARDADOS = ['/', '/manifest.json', '/icone.png', '/icone-192.png'];
+const GUARDADOS = ['./', 'manifest.json', 'icone.png', 'icone-192.png'].map(a => new URL(a, location).pathname);
 const abrir = () => caches.open('controle');
 
 addEventListener('install', e => { skipWaiting(); e.waitUntil(abrir().then(c => c.addAll(GUARDADOS))); });
