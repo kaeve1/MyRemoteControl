@@ -136,7 +136,7 @@ try {
   const falso = await new Promise(r => http.get({ host: '127.0.0.1', port: PORTA, path: '/', headers: { host: 'site-falso.com' } }, x => { x.resume(); r(x.statusCode); }));
   assert.equal(falso, 403);
   assert.equal((await fetch(`${base}/config.json`)).status, 404, 'configuração não é pública');
-  assert.equal((await fetch(`${base}/`)).status, 200);
+  assert.equal((await fetch(`${base}/`)).headers.get('cache-control'), 'no-cache');
   const tipo = async (caminho, esperado) => {
     const r = await fetch(base + caminho);
     assert.equal(r.status, 200, caminho);
@@ -144,6 +144,7 @@ try {
     return r;
   };
   await tipo('/sw.js', 'text/javascript');
+  for (const filme of ['alta', 'larga']) await tipo(`/entrada-${filme}.mp4`, 'video/mp4');
   const { icons } = await (await tipo('/manifest.json', 'application/manifest+json')).json();
   for (const { src } of icons) await tipo(`/${src}`, 'image/png');
   const qr = await (await fetch(`${base}/qr`)).text();
@@ -153,6 +154,9 @@ try {
   assert.equal(imagem.headers.get('cache-control'), 'no-store');
   assert.ok(qr.includes(`<code>${endereco}</code>`), 'mesmo endereço na janela e na imagem');
   assert.equal(await imagem.text(), renderSVG(endereco, { border: 4 }), 'a imagem guarda o endereço informado');
+  const noCelular = await fetch(`${endereco}/`);
+  assert.equal(noCelular.headers.get('cache-control'), 'max-age=31536000', 'o celular guarda a página para abrir com o servidor desligado');
+  assert.ok(Date.parse(noCelular.headers.get('last-modified')), 'data da página, para o celular saber que mudou');
   assert.equal((await fetch(`${endereco}/api/sair`, { method: 'POST', headers: { 'content-type': 'application/json' } })).status, 404, 'só este PC fecha o programa');
   const velho = servidor;
   servidor = await abrir();

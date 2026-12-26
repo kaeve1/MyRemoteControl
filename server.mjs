@@ -276,6 +276,9 @@ const ARQUIVOS = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/icone.png': ['icone.png', 'image/png'],
   '/icone-192.png': ['icone-192.png', 'image/png'],
+  '/icone-mascara.png': ['icone-mascara.png', 'image/png'],
+  '/entrada-alta.mp4': ['entrada-alta.mp4', 'video/mp4'],
+  '/entrada-larga.mp4': ['entrada-larga.mp4', 'video/mp4'],
   '/sw.js': ['sw.js', 'text/javascript; charset=utf-8'],
   '/manifest.json': ['manifest.json', 'application/manifest+json'],
 };
@@ -315,7 +318,9 @@ const servidor = http.createServer(async (req, res) => {
     const [arquivo, tipo] = ARQUIVOS[req.url.split('?')[0]] ?? [];
     const conteudo = arquivo && await fs.promises.readFile(new URL(arquivo, pasta)).catch(() => null);
     if (!conteudo) return json(404, { erro: 'Não encontrado.' });
-    res.writeHead(200, { 'content-type': tipo, 'cache-control': 'no-cache' });
+    const guardar = /^(index|icone|entrada)/.test(arquivo) && !/^(localhost|127\.)/.test(host);
+    const { mtime } = await fs.promises.stat(new URL(arquivo, pasta));
+    res.writeHead(200, { 'content-type': tipo, 'cache-control': guardar ? 'max-age=31536000' : 'no-cache', 'last-modified': mtime.toUTCString() });
     return res.end(conteudo);
   }
   if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json') return json(415, { erro: 'Use JSON.' });
@@ -356,11 +361,11 @@ servidor.on('error', async e => {
     if (saiu) return setTimeout(() => servidor.listen(PORTA), 300);
   }
   if (jaAberto) abrirJanela();
-  console.log(jaAberto ? `O controle já está aberto em http://localhost:${PORTA}` : e.message);
+  console.log(jaAberto ? `O MyRemote já está aberto em http://localhost:${PORTA}` : e.message);
   process.exit(jaAberto ? 0 : 1);
 });
 servidor.listen(PORTA, () => {
-  console.log('\n  Controle remoto no ar. Deixe esta janela aberta.\n');
+  console.log('\n  MyRemote no ar. Deixe esta janela aberta.\n');
   console.log(`  Neste PC:    http://localhost:${PORTA}`);
   for (const url of retrato().enderecos) console.log(`  No celular:  ${url}  (mesmo Wi-Fi)`);
   if (!cfg.ip) procurar().catch(() => {});

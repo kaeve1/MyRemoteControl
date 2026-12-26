@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Controle Remoto</title>
+<title>MyRemote</title>
 <meta name="theme-color" content="#e8eaee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0d11" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Controle">
+<meta name="apple-mobile-web-app-title" content="MyRemote">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
@@ -22,8 +22,8 @@
   --apertada: light-dark(#cfd4dd, #343b47);
   --texto: light-dark(#14171c, #f3f5f8);
   --apoio: light-dark(#555c67, #a0a9b8);
-  --azul: light-dark(#0b57d0, #8ab8ff);
-  --sobre-azul: light-dark(#ffffff, #0b1a33);
+  --roxo: light-dark(#6a32e0, #b9a0ff);
+  --sobre-roxo: light-dark(#ffffff, #1d0b45);
   --vermelho: light-dark(#c5221f, #ff6f67);
   --verde: light-dark(#18803c, #4cd37b);
   --tracejado: light-dark(#8b929e, #59616f);
@@ -44,7 +44,7 @@ body {
 }
 button, input { font: inherit; color: inherit; }
 button { border: 0; padding: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-touch-callout: none; }
-:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--roxo); outline-offset: 2px; }
 [hidden] { display: none !important; }
 svg.i { width: var(--icone); height: var(--icone); fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -135,7 +135,7 @@ header { display: flex; align-items: center; gap: 8px; }
 .modos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--tecla-funda); border-radius: 26px; padding: 4px; }
 .modos button { min-height: clamp(32px, 5.4dvh, 46px); border-radius: 22px; font-size: .9375rem; font-weight: 550; color: var(--apoio); position: relative; }
 .modos button[aria-pressed=true] { background: var(--tecla); color: var(--texto); box-shadow: var(--sombra); }
-.modos .novo::after { content: ""; position: absolute; top: 7px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--azul); }
+.modos .novo::after { content: ""; position: absolute; top: 7px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--roxo); }
 
 .palco { container-type: size; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .palco > * { grid-area: 1 / 1; min-width: 0; min-height: 0; }
@@ -192,9 +192,9 @@ header { display: flex; align-items: center; gap: 8px; }
   display: grid; grid-template: minmax(0, 1fr) clamp(44px, 20cqh, 60px) / 1fr 2fr; gap: 8px; padding: 10px; border-radius: 34px;
   background: var(--tecla); box-shadow: var(--sombra), inset 0 0 0 1px var(--fio); transition: box-shadow .18s;
 }
-.escrever:has(#texto:focus) { box-shadow: var(--sombra), inset 0 0 0 2px var(--azul); }
+.escrever:has(#texto:focus) { box-shadow: var(--sombra), inset 0 0 0 2px var(--roxo); }
 #texto {
-  grid-column: 1 / -1; min-width: 0; border: 0; padding: 0 12px; background: none; outline: none; text-align: center; caret-color: var(--azul);
+  grid-column: 1 / -1; min-width: 0; border: 0; padding: 0 12px; background: none; outline: none; text-align: center; caret-color: var(--roxo);
   font-size: clamp(1.375rem, min(12cqh, 9cqw), 2.5rem); font-weight: 600; letter-spacing: -.02em; -webkit-user-select: text; user-select: text;
 }
 #texto::placeholder { color: var(--apoio); opacity: .7; }
@@ -207,13 +207,25 @@ header { display: flex; align-items: center; gap: 8px; }
 .campo::placeholder { color: var(--apoio); }
 .dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .dupla .tecla, .botao { min-height: 46px; font-weight: 550; padding: 0 16px; }
-.principal { background: var(--azul); color: var(--sobre-azul); box-shadow: none; padding: 0 26px; font-weight: 600; min-height: 48px; }
-.principal:active { background: var(--azul); opacity: .8; }
+.principal { background: var(--roxo); color: var(--sobre-roxo); box-shadow: none; padding: 0 26px; font-weight: 600; min-height: 48px; }
+.principal:active { background: var(--roxo); opacity: .8; }
 
 .aviso { display: grid; align-content: center; justify-items: center; gap: 6px; text-align: center; padding: 14px; border-radius: 34px; background: var(--tecla-funda); }
 .aviso h2 { font-size: 1.25rem; line-height: 1.25; font-weight: 650; letter-spacing: -.01em; text-wrap: balance; }
 .aviso p { color: var(--apoio); max-width: 30ch; text-wrap: pretty; }
 .aviso .tecla { margin-top: 10px; }
+.fora { place-self: center; display: grid; justify-items: center; gap: clamp(6px, 1.8dvh, 14px); text-align: center; }
+.fora h2 { font-size: clamp(1.25rem, 1rem + 1.4vmin, 1.75rem); line-height: 1.2; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
+.fora p { color: var(--apoio); max-width: 34ch; text-wrap: pretty; }
+.fora p:empty { display: none; }
+.fora .principal { margin-top: clamp(4px, 1.6dvh, 14px); }
+.elo { width: min(300px, 74vw, 78dvh); fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; margin-bottom: clamp(0px, 1.6dvh, 14px); }
+.elo .pc { color: var(--tracejado); }
+.elo .corte { color: var(--vermelho); stroke-width: 7; }
+.elo .sinal { stroke-dasharray: .1 15; stroke-width: 7; animation: sinal .9s linear infinite; }
+.fora .leitura { width: clamp(64px, 18vmin, 120px); height: auto; stroke-width: 1.4; }
+[data-estado=sem-pc] .leitura, [data-estado=sem-qr] .elo { display: none; }
+@keyframes sinal { to { stroke-dashoffset: -15.1; } }
 .dep { transition: opacity .25s, background .18s, transform .18s; }
 [inert] { opacity: .38; }
 
@@ -251,7 +263,7 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 @media (orientation: landscape), (min-width: 560px) { dialog { margin: auto; width: min(100vw - 20px, 640px); } }
 .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: clamp(2px, 1.2dvh, 12px); }
 .topo h2 { font-size: 1.1875rem; font-weight: 650; }
-.fechar { min-height: 42px; padding: 0 10px; margin-right: -10px; border-radius: 14px; color: var(--azul); font-weight: 600; }
+.fechar { min-height: 42px; padding: 0 10px; margin-right: -10px; border-radius: 14px; color: var(--roxo); font-weight: 600; }
 .grade, .escolha { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .grade .tecla { min-height: clamp(42px, 8.6dvh, 66px); border-radius: 20px; font-size: .8125rem; font-weight: 550; padding: 4px 8px; }
 @media (max-width: 359px) { .grade .tecla { padding: 4px; letter-spacing: -.03em; } }
@@ -260,10 +272,10 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 
 .escolha { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .escolha .app { position: relative; min-height: clamp(50px, 9.4dvh, 80px); --marca: clamp(20px, 3.4dvh, 30px); }
-.escolha .app[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--azul); }
+.escolha .app[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--roxo); }
 .escolha .app[aria-pressed=true]::after {
   content: "✓"; position: absolute; top: -5px; right: -4px; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--azul); color: var(--sobre-azul); font-size: 12px; line-height: 18px; font-weight: 700;
+  background: var(--roxo); color: var(--sobre-roxo); font-size: 12px; line-height: 18px; font-weight: 700;
 }
 .escolha .app[aria-pressed=true] span { color: var(--texto); }
 .rodape { display: flex; gap: 8px; align-items: center; margin-top: clamp(8px, 1.6dvh, 16px); }
@@ -297,11 +309,37 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 }
 #recado.ver { opacity: 1; transform: none; }
 
-@media (hover: hover) { .tecla:hover:not(:active) { background: color-mix(in srgb, var(--tecla) 86%, var(--apertada)); } .principal:hover:not(:active) { background: var(--azul); } .vaga:hover:not(:active) { background: var(--tecla-funda); } }
+#entrada { position: fixed; inset: 0; z-index: 9; overflow: hidden; display: grid; place-items: center; background: #0b0d11; cursor: pointer; transition: opacity .35s, scale .35s; }
+#entrada > * { grid-area: 1 / 1; }
+#entrada::before, #entrada video { content: ""; width: 100%; height: 100%; object-fit: cover; grid-area: 1 / 1; min-width: 0; min-height: 0; }
+#entrada::before { background: linear-gradient(200deg, #ff5fa8, #5a2bea); opacity: 0; transition: opacity .3s; }
+#entrada .logo { position: relative; visibility: hidden; display: grid; justify-items: center; gap: clamp(18px, 4vmin, 34px); }
+#entrada img { width: clamp(104px, 36vmin, 210px); border-radius: 22.5%; box-shadow: 0 18px 50px rgb(34 6 79 / .5); }
+#entrada svg { position: relative; z-index: 1; width: clamp(210px, 66vmin, 420px); overflow: visible; }
+#entrada.marca .logo { visibility: visible; }
+#entrada.marca img { animation: chega .55s cubic-bezier(.16, 1, .3, 1) both; }
+#entrada.marca .letras { animation: sobe .5s .12s cubic-bezier(.16, 1, .3, 1) both; }
+#entrada.marca .liga { animation: chega .45s .34s cubic-bezier(.16, 1, .3, 1) both; transform-origin: 3577px -243px; }
+#entrada.sem-video::before { opacity: 1; }
+#entrada.sem-video video { visibility: hidden; }
+#entrada.sai { opacity: 0; scale: 1.06; pointer-events: none; }
+@keyframes chega { from { opacity: 0; transform: scale(.55); } }
+@keyframes sobe { from { opacity: 0; transform: translateY(340px); } }
+
+@media (hover: hover) { .tecla:hover:not(:active) { background: color-mix(in srgb, var(--tecla) 86%, var(--apertada)); } .principal:hover:not(:active) { background: var(--roxo); } .vaga:hover:not(:active) { background: var(--tecla-funda); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, dialog[open] { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+
+<div id="entrada" aria-hidden="true" hidden>
+  <video muted playsinline></video>
+  <div class="logo"><img src="icone.png" alt=""><svg viewBox="68 -706 4644 911"><path class="letras" fill="#fff" d="M68 0V-706H180L458 -273H401L678 -706H791V0H634V-441L662 -434L481 -152H377L197 -434L224 -441V0ZM1032 2 832 -486H997L1124 -99H1063L1193 -486H1358L1150 2ZM907 205 1053 -110 1150 2 1064 205ZM1520 -291V-407H1669Q1716 -407 1742 -431Q1767 -455 1767 -496Q1767 -534 1742 -559Q1717 -584 1670 -584H1520V-706H1688Q1758 -706 1811 -680Q1864 -653 1894 -606Q1924 -559 1924 -498Q1924 -436 1894 -390Q1864 -343 1810 -317Q1756 -291 1683 -291ZM1400 0V-706H1557V0ZM1784 0 1564 -304 1708 -343 1970 0ZM2222 11Q2143 11 2082 -22Q2020 -54 1985 -112Q1950 -170 1950 -243Q1950 -316 1984 -374Q2019 -431 2078 -464Q2137 -497 2211 -497Q2283 -497 2338 -466Q2393 -435 2424 -380Q2456 -325 2456 -254Q2456 -241 2454 -226Q2453 -212 2449 -193L2030 -192V-297L2384 -298L2318 -254Q2317 -296 2305 -324Q2293 -351 2270 -366Q2246 -380 2212 -380Q2176 -380 2150 -364Q2123 -347 2108 -317Q2094 -287 2094 -244Q2094 -201 2110 -170Q2125 -140 2154 -124Q2182 -107 2221 -107Q2257 -107 2286 -120Q2315 -132 2337 -157L2421 -73Q2385 -31 2334 -10Q2283 11 2222 11ZM2500 0V-486H2653V0ZM2811 0V-284Q2811 -321 2788 -342Q2766 -362 2733 -362Q2710 -362 2692 -352Q2674 -343 2664 -326Q2653 -309 2653 -284L2594 -310Q2594 -368 2619 -410Q2644 -451 2687 -474Q2730 -496 2784 -496Q2835 -496 2876 -473Q2916 -450 2940 -409Q2964 -368 2964 -311V0ZM3122 0V-284Q3122 -321 3100 -342Q3077 -362 3044 -362Q3021 -362 3003 -352Q2985 -343 2974 -326Q2964 -309 2964 -284L2876 -296Q2878 -358 2906 -402Q2933 -447 2978 -472Q3024 -496 3081 -496Q3137 -496 3180 -472Q3224 -449 3250 -406Q3275 -362 3275 -301V0ZM3948 0V-687H4101V0ZM3838 -356V-486H4211V-356ZM4478 11Q4399 11 4338 -22Q4276 -54 4241 -112Q4206 -170 4206 -243Q4206 -316 4240 -374Q4275 -431 4334 -464Q4393 -497 4467 -497Q4539 -497 4594 -466Q4649 -435 4680 -380Q4712 -325 4712 -254Q4712 -241 4710 -226Q4709 -212 4705 -193L4286 -192V-297L4640 -298L4574 -254Q4573 -296 4561 -324Q4549 -351 4526 -366Q4502 -380 4468 -380Q4432 -380 4406 -364Q4379 -347 4364 -317Q4350 -287 4350 -244Q4350 -201 4366 -170Q4381 -140 4410 -124Q4438 -107 4477 -107Q4513 -107 4542 -120Q4571 -132 4593 -157L4677 -73Q4641 -31 4590 -10Q4539 11 4478 11Z"/><g class="liga"><circle cx="3577" cy="-243" r="258" fill="#ff2d3d"/><path d="M3494-326a122 122 0 1 0 166 0M3577-388v136" fill="none" stroke="#fff" stroke-width="50" stroke-linecap="round"/></g></svg></div>
+</div>
+<script>
+if (!sessionStorage.entrou && !matchMedia('(prefers-reduced-motion: reduce)').matches && !/^#\d|^\?instalar/.test(location.hash || location.search)) document.querySelector('#entrada').hidden = false;
+sessionStorage.entrou = 1;
+</script>
 
 <svg hidden>
   <symbol id="i-energia" viewBox="0 0 24 24"><path d="M12 3v8.5M6.6 6.9a7.8 7.8 0 1 0 10.8 0"/></symbol>
@@ -335,7 +373,7 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 <main data-estado="conectando">
     <header>
       <button class="nome" id="abrir-tv" aria-haspopup="dialog">
-        <b id="nome">Controle Remoto</b>
+        <b id="nome">MyRemote</b>
         <small><i class="ponto"></i><span id="situacao">Conectando</span></small>
       </button>
       <button class="tecla redonda" id="instalar" aria-label="Instalar app" hidden><svg class="i"><use href="#i-instalar"/></svg></button>
@@ -404,6 +442,17 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
   <section class="apps-area dep" aria-label="Aplicativos"><div class="apps" id="apps"></div></section>
   <p class="dica"><kbd>Setas</kbd> navegam, <kbd>Enter</kbd> confirma, <kbd>Esc</kbd> volta, <kbd>+</kbd> e <kbd>−</kbd> mudam o volume, <kbd>M</kbd> deixa mudo e <kbd>espaço</kbd> pausa.</p>
 </main>
+
+<section class="fora" id="fora" role="alert" hidden>
+  <svg class="elo" viewBox="0 0 300 110" aria-hidden="true">
+    <rect x="8" y="8" width="50" height="94" rx="13"/><path d="M27 88h12"/>
+    <path class="sinal" d="M80 55h36"/>
+    <path class="corte" d="m137 44 22 22M159 44l-22 22"/>
+    <g class="pc"><rect x="186" y="14" width="106" height="66" rx="10"/><path d="M239 80v20M214 101h50"/></g>
+  </svg>
+  <svg class="i leitura" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-qr"/></svg>
+  <h2></h2><p></p><button class="tecla principal"></button>
+</section>
 
 <dialog id="d-mais" aria-labelledby="t-mais">
   <div class="topo"><h2 id="t-mais">Mais teclas</h2><button class="fechar">Fechar</button></div>
@@ -493,7 +542,7 @@ async function pedir(acao, dados = {}) {
   let r;
   try {
     r = await fetch(`${pc}/api/${acao}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dados) });
-  } catch { throw new Error('Sem contato com o PC.'); }
+  } catch { ouvir(); throw new Error('Sem contato com o servidor.'); }
   const j = await r.json();
   if (!r.ok) throw new Error(j.erro);
   return j;
@@ -522,7 +571,7 @@ const SITUACOES = {
   falhou:       ['Sem resposta', 'A TV não respondeu', 'Confira se ela está ligada e na mesma rede.', 'Tentar de novo', () => tentar('conectar')],
   desligada:    ['Desligada', 'A TV está desligada', 'Ligar pela rede pode levar alguns segundos.', 'Ligar TV', ligar],
   conectando:   ['Conectando', 'Conectando com a TV', 'Só um instante.'],
-  'sem-pc':     ['Sem contato com o PC', 'Sem contato com o PC', 'Abra o controle no PC e confira se este aparelho está no mesmo Wi-Fi.'],
+  'sem-pc':     ['Sem servidor', 'Sem conexão com o servidor', 'Abra o MyRemote no PC, no mesmo Wi-Fi.', 'Tentar de novo', acharPC],
   'sem-qr':     ['Sem PC', 'Leia o QR code do PC', ''],
   conectada:    ['Conectada'],
 };
@@ -532,7 +581,7 @@ function pintar() {
   const [curta, titulo, texto, botao, acao] = SITUACOES[tv.estado];
   const ok = tv.estado === 'conectada';
   $('main').dataset.estado = tv.estado;
-  $('#nome').textContent = tv.nome || 'Controle Remoto';
+  $('#nome').textContent = tv.nome || 'MyRemote';
   $('#situacao').textContent = curta;
   $$('.dep').forEach(e => e.inert = !ok);
   $('main').classList.toggle('largo', !ok || modo === 'escrever');
@@ -552,8 +601,14 @@ function pintar() {
     ? 'Arraste e toque para clicar. Só em apps com ponteiro, como o navegador.'
     : 'Deslize para navegar e toque para dar OK.';
 
-  const aviso = $('#aviso');
-  aviso.hidden = ok;
+  const fora = /^sem-(pc|qr)$/.test(tv.estado);
+  $('main').hidden = fora;
+  $('#fora').hidden = !fora;
+  $('#fora').dataset.estado = tv.estado;
+  if (fora) $$('dialog[open]:not(#d-instalar)').forEach(d => d.close());
+
+  const aviso = $(fora ? '#fora' : '#aviso');
+  $('#aviso').hidden = ok || fora;
   if (!ok) {
     const h = aviso.querySelector('h2'), b = aviso.querySelector('button');
     if (h.textContent !== titulo) { h.textContent = titulo; aviso.querySelector('p').textContent = texto; }
@@ -569,6 +624,7 @@ async function ocupado(botao, acao) {
   const antes = botao.textContent;
   if (acao === ligar) botao.textContent = 'Ligando…';
   if (acao === acharTV) botao.textContent = 'Procurando…';
+  if (acao === acharPC) botao.textContent = 'Tentando…';
   try { await acao(); } finally { botao.disabled = false; if (/…$/.test(botao.textContent)) botao.textContent = antes; }
 }
 
@@ -723,7 +779,7 @@ $('#abrir-mais').onclick = () => $('#d-mais').showModal();
 $('#abrir-qr').hidden = !['localhost', '127.0.0.1'].includes(location.hostname);
 $('#abrir-qr').onclick = async () => {
   const r = await fetch('qr.svg').catch(() => null);
-  if (!r?.ok) return recado(r ? (await r.json()).erro : 'Sem contato com o PC.');
+  if (!r?.ok) return recado(r ? (await r.json()).erro : 'Sem contato com o servidor.');
   const url = r.headers.get('x-endereco');
   $('#qr').src = 'data:image/svg+xml,' + encodeURIComponent(await r.text());
   $('#qr').alt = `QR code para abrir o controle em ${url}`;
@@ -848,15 +904,68 @@ $('#instalar-ja').onclick = e => {
 };
 navigator.serviceWorker?.register('sw.js');
 
-function ouvir() {
-  const vivo = new EventSource(`${pc}/api/eventos`);
-  vivo.onmessage = e => { tv = JSON.parse(e.data); pintar(); };
-  vivo.onerror = () => {
-    tv = { ...tv, estado: 'sem-pc' };
-    pintar();
-    if (vivo.readyState === EventSource.CLOSED) setTimeout(ouvir, 4000);
-  };
+const entrada = $('#entrada'), filme = entrada.querySelector('video');
+const sair = () => { entrada.classList.add('sai'); setTimeout(() => entrada.remove(), 350); };
+let mostrou = false;
+function mostrarMarca(semVideo) {
+  if (mostrou) return;
+  mostrou = true;
+  if (semVideo) entrada.classList.add('sem-video');
+  entrada.classList.add('marca');
+  setTimeout(sair, 1700);
 }
+if (entrada.hidden) entrada.remove();
+else {
+  entrada.onclick = sair;
+  setTimeout(() => { if (!filme.currentTime) mostrarMarca(true); }, 1500);
+  setTimeout(mostrarMarca, 6000, true);
+  filme.ontimeupdate = () => { if (filme.currentTime > 2.5) mostrarMarca(); };
+  fetch(`entrada-${innerWidth > innerHeight ? 'larga' : 'alta'}.mp4`).then(r => r.ok ? r.blob() : Promise.reject())
+    .then(b => { if (!mostrou) { filme.src = URL.createObjectURL(b); return filme.play(); } })
+    .catch(() => mostrarMarca(true));
+}
+
+let vivo, relogio, terminou, falhas = 1, conferida = isSecureContext;
+const pedindoRede = async () => naPagina && (await navigator.permissions?.query({ name: 'local-network-access' }).catch(() => null))?.state === 'prompt';
+async function conferirPagina() {
+  conferida = true;
+  const nova = (await fetch('./', { cache: 'reload' }).catch(() => null))?.headers.get('last-modified');
+  if (!nova || Date.parse(nova) === Date.parse(document.lastModified) || sessionStorage.pagina === nova) return;
+  sessionStorage.pagina = nova;
+  location.reload();
+}
+function ouvir() {
+  if (pc === undefined) return;
+  clearTimeout(relogio);
+  vivo?.close();
+  terminou?.();
+  const este = vivo = new EventSource(`${pc}/api/eventos`);
+  const caiu = () => {
+    clearTimeout(relogio);
+    este.close();
+    if (falhas++) { tv = { ...tv, estado: 'sem-pc' }; pintar(); }
+    relogio = setTimeout(ouvir, falhas > 1 ? 4000 : 500);
+    terminou();
+  };
+  const prazo = async () => {
+    const pedindo = await pedindoRede();
+    if (este !== vivo) return;
+    if (pedindo) relogio = setTimeout(prazo, 3000); else caiu();
+  };
+  relogio = setTimeout(prazo, 5000);
+  este.onerror = caiu;
+  este.onmessage = e => {
+    clearTimeout(relogio);
+    falhas = 0;
+    tv = JSON.parse(e.data);
+    pintar();
+    terminou();
+    if (!conferida) conferirPagina();
+  };
+  return new Promise(r => terminou = r);
+}
+function acharPC() { return Promise.all([ouvir(), new Promise(r => setTimeout(r, 700))]); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ouvir(); });
 if (pc === undefined) tv.estado = 'sem-qr'; else ouvir();
 pintar();
 </script>

@@ -1,8 +1,11 @@
 <div align="center">
 
-<img src="icone.png" width="112" alt="Ícone do Controle da TV">
-
-# Controle da TV
+<h1>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-escuro.png">
+  <img src="docs/logo-claro.png" width="440" alt="MyRemote">
+</picture>
+</h1>
 
 **Seu celular, tablet ou PC no lugar do controle remoto da TV Samsung.**
 
@@ -136,7 +139,7 @@ Toque no botão **Instalar app**, ao lado do botão de ligar:
 
 | Aparelho | O que fazer | Como abre |
 |---|---|---|
-| **PC** | Confirme no navegador | Em janela própria, com o nome **Controle Remoto** |
+| **PC** | Confirme no navegador | Em janela própria, com o nome **MyRemote** |
 | **iPhone e iPad** | **Compartilhar** e depois **Adicionar à Tela de Início** | Como app, sem barra de endereço |
 | **Android** | Toque em **Instalar** na página que abrir e permita o acesso à rede local | Como app, sem barra de endereço |
 
@@ -151,7 +154,7 @@ O app é o controle, e o programa do PC continua fazendo a conversa com a TV. De
 
 - **Para ver o QR code de novo:** no PC, clique no botão de QR code, ao lado do botão de ligar.
 - **Para abrir com dois cliques:** clique com o botão direito em `iniciar.bat` e crie um atalho na área de trabalho.
-- **Para desligar o controle:** feche a janela preta **Controle da TV**, que fica minimizada na barra de tarefas.
+- **Para desligar o controle:** feche a janela preta **MyRemote**, que fica minimizada na barra de tarefas.
 
 ### Atalhos de teclado no PC
 
@@ -176,6 +179,14 @@ São três partes, e o PC fica no meio:
 - **A TV** recebe o comando como se ele viesse do controle original.
 
 **Por que precisa do PC?** Uma página comum não consegue falar direto com a TV. A TV usa um certificado próprio, que o navegador recusa, e ligar a TV exige um tipo de pacote de rede que navegadores não enviam.
+
+### A abertura
+
+<p align="center">
+<img src="docs/entrada.webp" width="82%" alt="O celular manda o sinal, a TV acende, a câmera entra na tela dela e a marca MyRemote aparece">
+</p>
+
+Ela dura uns 5 segundos e aparece quando o app é aberto do zero. Um toque pula. Enquanto ela passa, o controle já está se conectando. Quem pede menos movimento no sistema não vê a animação.
 
 ### O caminho de um toque
 
@@ -249,13 +260,16 @@ O PC confere a TV a cada 4 segundos, e só enquanto alguém está com o controle
 
 O app é a mesma página, aberta pelo ícone.
 
-| Situação | No PC e no Android | No iPhone e no iPad |
-|---|---|---|
-| Programa do PC aberto | Funciona normalmente | Funciona normalmente |
-| Programa do PC fechado | O app abre e avisa que está sem contato | A página não carrega |
-| Programa reaberto | Reconecta sozinho em alguns segundos | Reconecta sozinho se a página ainda estiver aberta |
+| Situação | O que acontece |
+|---|---|
+| Programa do PC aberto | Funciona normalmente |
+| Programa do PC fechado | O app abre e avisa que está sem conexão com o servidor |
+| Programa reaberto | Reconecta sozinho em alguns segundos |
 
-A diferença existe porque o navegador só guarda uma cópia da página em endereços seguros. `localhost` e HTTPS contam como seguros, e um endereço `http://` da rede não.
+O app abre com o programa fechado porque o aparelho guarda uma cópia da página. No PC e no Android, quem guarda é o `sw.js`, que só funciona em endereços seguros, como `localhost` e HTTPS. No iPhone e no iPad, que abrem pelo endereço `http://` da rede, é o cache do navegador. A cópia se atualiza quando o app volta a falar com o PC.
+
+> [!NOTE]
+> No iPhone, a abertura com o programa fechado ainda não foi testada em um aparelho. É preciso abrir o app uma vez com o programa ligado, para ele guardar a página.
 
 **Por que o Android abre outra página**
 
@@ -282,6 +296,7 @@ flowchart LR
 | `server.mjs` | Servidor: fala com a TV e entrega a página |
 | `index.html` | O controle inteiro: desenho, telas e lógica |
 | `qr.html` | A janela com o QR code |
+| `entrada-alta.mp4` e `entrada-larga.mp4` | A animação de abertura, para tela em pé e deitada |
 | `manifest.json` e `sw.js` | Deixam o controle ser instalado como app |
 | `iniciar.bat` | Abre tudo com dois cliques no Windows |
 | `teste.mjs` | Testes com uma TV simulada |
@@ -362,7 +377,7 @@ O teste cria uma TV simulada no próprio PC e não encosta na sua. Ele precisa d
 
 - Confira se ele está no mesmo Wi-Fi do PC, e não na rede de visitantes ou no 4G.
 - Permita o Node.js no firewall do Windows.
-- Veja se a janela **Controle da TV** continua aberta no PC.
+- Veja se a janela **MyRemote** continua aberta no PC.
 
 </details>
 
@@ -409,10 +424,10 @@ Toque em **+** e depois em **Usar um ID** para adicionar o app pelo número dele
 </details>
 
 <details>
-<summary><b>O app diz "Sem contato com o PC"</b></summary>
+<summary><b>O app diz "Sem conexão com o servidor"</b></summary>
 <br>
 
-Abra o controle no PC. O app é só a tela, e quem fala com a TV é o programa do PC.
+Abra o MyRemote no PC e confira se o celular está no mesmo Wi-Fi. O app é só a tela, e quem fala com a TV é o programa do PC.
 
 No Android, veja também se o Chrome tem permissão para acessar a rede local, nas configurações do site.
 
@@ -424,7 +439,7 @@ No Android, veja também se o Chrome tem permissão para acessar a rede local, n
 
 Abra de novo pelo `iniciar.bat` ou pelo atalho. Ele fecha o programa antigo e coloca o novo no lugar.
 
-Se nada mudar, a versão que está aberta é anterior a esse recurso. Feche a janela preta **Controle da TV**, que fica minimizada na barra de tarefas, e abra de novo.
+Se nada mudar, a versão que está aberta é anterior a esse recurso. Feche a janela preta **MyRemote**, que fica minimizada na barra de tarefas, e abra de novo.
 
 </details>
 
